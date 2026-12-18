@@ -44,6 +44,25 @@ pip install "syntropy-lhm[publish]"     # + the HTTP publisher (httpx transport)
 Core stays lean by design: `fhir.resources` (typed FHIR R4B, pydantic v2) and
 nothing else — no web framework, no ORM, no LLM, no network I/O.
 
+## Validate dashboard payloads offline
+
+Run the installed SDK's contract tool before wiring a consumer to your dashboard.
+It accepts filenames or one `-` for standard input, so generated files can be
+checked in CI without calling a dashboard API.
+
+```sh
+python -m syntropy.lhm.contracts schema > lhm-viz.v1.schema.json
+python -m syntropy.lhm.contracts validate example.json second-example.json
+cat example.json | python -m syntropy.lhm.contracts validate -
+```
+
+The checker validates the SDK's `lhm-viz/v1` model with JSON types, rejects
+duplicate keys and non-finite numbers, and preserves tolerant-reader behavior for
+unknown fields. If any input fails it exits with status 1 and reports the input
+position and problem, not the filename or payload values. Usage errors return 2.
+This is a wire-shape check only. Keep the existing claim-safety checks at render
+and publish time.
+
 ## How it works
 
 ```
